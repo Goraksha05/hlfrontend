@@ -1,0 +1,295 @@
+/* General Body Settings */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #011225;
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* Navbar */
+.navbar {
+  background-color: #011225 !important;
+  border-bottom: 1px solid #001a33;
+}
+
+.navbar .nav-link,
+.navbar .navbar-brand {
+  color: #ffffff !important;
+  font-weight: 500;
+}
+
+.navbar .nav-link:hover,
+.navbar .navbar-brand:hover {
+  color: #c93900 !important;
+}
+
+.navbar .dropdown-menu {
+  background-color: #011225;
+  border-color: #001a33;
+}
+
+.navbar .dropdown-item {
+  color: #ffffff;
+}
+
+.navbar .dropdown-item:hover {
+  background-color: #c93900;
+  color: #ffffff;
+}
+
+/* Responsive Tweaks */
+@media (max-width: 768px) {
+  .navbar .nav-link,
+  .navbar .navbar-brand {
+    font-size: 0.95rem;
+  }
+
+  .navbar .btn {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+  }
+
+  .modal-dialog {
+    margin: 1rem;
+  }
+}
+
+/* Login/Signup Page */
+.container {
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.logo {
+  font-size: 2rem;
+  color: #c93900;
+}
+
+.tagline {
+  color: #bbbbbb;
+  font-size: 1rem;
+  margin-bottom: 2rem;
+}
+
+.LoginContainer {
+  display: flex;
+  justify-content: center;
+}
+
+.form-container {
+  background-color: #001a33;
+  padding: 2rem;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.form-toggle {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.form-toggle button {
+  flex: 1;
+  padding: 0.5rem;
+  margin: 0 0.5rem;
+  border: none;
+  background-color: #001a33;
+  color: #ffffff;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.form-toggle .active {
+  border-bottom: 2px solid #c93900;
+  font-weight: bold;
+}
+
+.form input,
+.form select,
+.form textarea {
+  width: 100%;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  border: 1px solid #c93900;
+  border-radius: 6px;
+  background-color: #011225;
+  color: #ffffff;
+}
+
+.form input::placeholder,
+.form textarea::placeholder {
+  color: #888;
+}
+
+.form button {
+  width: 100%;
+  background-color: #c93900;
+  color: white;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 1rem;
+}
+
+.form button:hover {
+  background-color: #a83000;
+}
+
+/* OTP resend link */
+.form a {
+  color: #c93900;
+  text-decoration: underline;
+}
+
+/* Confirm Password Feedback */
+.form p {
+  transition: all 0.3s ease;
+}
+
+/* Home Page Buttons */
+.btn-outline-primary {
+  border-color: #c93900;
+  color: #ffffff;
+}
+
+.btn-outline-primary:hover {
+  background-color: #c93900;
+  color: #ffffff;
+}
+
+/* Card & Property Post Adjustments */
+.card {
+  min-height: 100%;
+  border: none;
+  border-radius: 10px;
+  background-color: #001a33;
+  color: white;
+}
+
+.card .btn {
+  font-size: 0.875rem;
+}
+
+/* Property Card Badge */
+.badge.bg-success {
+  background-color: #28a745 !important;
+  font-size: 0.75rem;
+  box-shadow: 0 0 6px rgba(40, 167, 69, 0.7);
+}
+
+/* Modal Improvements */
+.modal-fullscreen .modal-content {
+  background-color: #000;
+  color: #fff;
+  padding: 0;
+}
+
+.modal .form-control {
+  font-size: 0.95rem;
+}
+
+.modal .modal-header .btn-close {
+  filter: invert(1);
+}
+
+/* Welcome Page */
+.welcome-container {
+  background-color: #011225;
+  min-height: 100vh;
+  color: #fff;
+}
+
+.branding-header {
+  background-color: #2b2d42;
+  color: #ffffff;
+}
+
+.posts-grid {
+  padding: 40px 20px;
+}
+
+@media (max-width: 576px) {
+  .form-container {
+    padding: 1rem;
+  }
+
+  .form-toggle button {
+    font-size: 0.875rem;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+  }
+
+  .tagline {
+    font-size: 0.9rem;
+  }
+
+  .btn {
+    font-size: 0.875rem;
+  }
+
+  .card-title {
+    font-size: 1rem;
+  }
+}
+
+/* Card Fade In Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.card {
+  animation: fadeInUp 0.6s ease-in-out;
+  transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+  transform: scale(1.015);
+}
+
+/* Button Press Effect */
+button:active {
+  transform: scale(0.97);
+}
+
+/* Input Focus Highlight */
+.form-control:focus {
+  border-color: #c93900;
+  box-shadow: 0 0 5px rgba(201, 57, 0, 0.5);
+  background-color: #021a36;
+  color: #fff;
+}
+
+/* Modal Fade */
+.modal-content {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+/* Navbar Transition */
+.navbar-collapse {
+  transition: max-height 0.3s ease-out;
+}
+
+/* Button Glow on Hover */
+.btn-outline-light:hover {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+/* Property Image Hover Zoom (desktop only) */
+@media (min-width: 768px) {
+  .property-card img:hover {
+    transform: scale(1.02);
+    transition: transform 0.3s ease-in-out;
+  }
+}
