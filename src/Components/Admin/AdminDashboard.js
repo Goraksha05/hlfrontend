@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
-// import { useAuth } from '../../Context/Authorisation/AuthContext';
 import { useAuth } from '../../Context/Authorisation/ContextWithoutOTP';
+import AdminRegister from './AdminRegister';
+import EnquiryReport from './EnquiryReport';
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+const _BASE = (process.env.REACT_APP_API_URL || 'http://localhost:5000')
+  .replace(/\/+$/, '').replace(/\/api$/, '');
+const API_BASE = `${_BASE}/api`;
 const getToken = () => localStorage.getItem('pv_token') || localStorage.getItem('token');
 
 const useFetch = (endpoint) => {
@@ -11,8 +14,15 @@ const useFetch = (endpoint) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   useEffect(() => {
-    fetch(`${API_BASE}${endpoint}`, { headers: { 'auth-token': getToken() } })
-      .then(r => r.json()).then(d => setData(d)).catch(e => setError(e.message)).finally(() => setLoading(false));
+    const url = `${API_BASE}${endpoint}`;
+    fetch(url, { headers: { 'auth-token': getToken() } })
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}: ${url}`);
+        return r.json();
+      })
+      .then(d => setData(d))
+      .catch(e => { console.error('useFetch error:', e.message); setError(e.message); })
+      .finally(() => setLoading(false));
   }, [endpoint]);
   return { data, loading, error };
 };
@@ -24,6 +34,11 @@ const StatsPage = () => {
 
   return (
     <div>
+      <img
+        src="/Logo.png"
+        alt="Homlan Realty"
+        style={{ height: '50px', width: 'auto', objectFit: 'contain' }}
+      />
       <h2 className="ad-page-title">Dashboard Overview</h2>
       {loading ? (
         <div className="ad-loading">Loading stats...</div>
@@ -55,7 +70,7 @@ const StatsPage = () => {
                       <tr key={e._id}>
                         <td>{e.name}</td>
                         <td>{e.contact}</td>
-                        <td>{e.postId?.title?.slice(0,30) || 'N/A'}</td>
+                        <td>{e.postId?.title?.slice(0, 30) || 'N/A'}</td>
                         <td>{new Date(e.createdAt).toLocaleDateString('en-IN')}</td>
                       </tr>
                     ))}
@@ -73,7 +88,7 @@ const StatsPage = () => {
                       <tr key={u._id}>
                         <td>{u.name}</td>
                         <td style={{ fontSize: '0.78rem' }}>{u.email}</td>
-                        <td><span className="ad-role-badge">{u.role?.replace('Property','')}</span></td>
+                        <td><span className="ad-role-badge">{u.role?.replace('Property', '')}</span></td>
                         <td>{new Date(u.date).toLocaleDateString('en-IN')}</td>
                       </tr>
                     ))}
@@ -83,56 +98,6 @@ const StatsPage = () => {
             </div>
           </div>
         </>
-      )}
-    </div>
-  );
-};
-
-// ── Enquiry Report ─────────────────────────────────────────────────────────────
-const EnquiryReport = () => {
-  const { data, loading } = useFetch('/enquiry/report?limit=50');
-  const enquiries = data?.enquiries || [];
-
-  const exportCSV = () => {
-    const rows = [
-      ['Name', 'Contact', 'Email', 'City', 'State', 'Property', 'Status', 'Date'],
-      ...enquiries.map(e => [e.name, e.contact, e.email || '', e.city, e.state || '', e.postId?.title || '', e.status, new Date(e.createdAt).toLocaleString('en-IN')])
-    ];
-    const csv = rows.map(r => r.join(',')).join('\n');
-    const a = document.createElement('a');
-    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-    a.download = `enquiries_${new Date().toISOString().slice(0,10)}.csv`;
-    a.click();
-  };
-
-  return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
-        <h2 className="ad-page-title" style={{ margin: 0 }}>Enquiry Report</h2>
-        <button className="ad-btn" onClick={exportCSV}>📥 Export CSV</button>
-      </div>
-      {loading ? <div className="ad-loading">Loading...</div> : (
-        <div className="ad-table-wrap">
-          <table className="ad-table">
-            <thead>
-              <tr><th>#</th><th>Name</th><th>Contact</th><th>City</th><th>Property</th><th>Status</th><th>Date</th></tr>
-            </thead>
-            <tbody>
-              {enquiries.map((e, i) => (
-                <tr key={e._id}>
-                  <td style={{ color: '#94a3b8' }}>{i+1}</td>
-                  <td>{e.name}</td>
-                  <td>{e.contact}</td>
-                  <td>{e.city}</td>
-                  <td style={{ fontSize: '0.8rem', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.postId?.title || 'N/A'}</td>
-                  <td><span className={`ad-status-badge ${e.status?.toLowerCase()}`}>{e.status}</span></td>
-                  <td style={{ fontSize: '0.78rem' }}>{new Date(e.createdAt).toLocaleDateString('en-IN')}</td>
-                </tr>
-              ))}
-              {enquiries.length === 0 && <tr><td colSpan={7} style={{ textAlign: 'center', color: '#94a3b8', padding: '40px' }}>No enquiries found</td></tr>}
-            </tbody>
-          </table>
-        </div>
       )}
     </div>
   );
@@ -201,12 +166,12 @@ const AdminDashboard = () => {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  // const [mobileNav, setMobileNav] = useState(false);
 
   const navItems = [
     { path: '/admin/dashboard', label: 'Overview', icon: '📊' },
     { path: '/admin/dashboard/enquiries', label: 'Enquiries', icon: '📋' },
     { path: '/admin/dashboard/company-phones', label: 'Company Phones', icon: '📞' },
+    { path: '/admin/dashboard/create-admin', label: 'Create Admin', icon: '🛡️' },
   ];
 
   const isActive = (path) => path === '/admin/dashboard'
@@ -241,7 +206,7 @@ const AdminDashboard = () => {
         .ad-user-role { color: rgba(255,255,255,0.35); font-size: 0.7rem; }
         .ad-logout-btn { background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; font-size: 1rem; transition: color 0.2s; padding: 2px; }
         .ad-logout-btn:hover { color: #ff6b6b; }
-
+ 
         .ad-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
         .ad-topbar { background: white; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
         .ad-topbar h3 { font-size: 0.9rem; font-weight: 700; color: #0a1628; margin: 0; }
@@ -250,13 +215,13 @@ const AdminDashboard = () => {
         .ad-content { flex: 1; padding: 28px; overflow-y: auto; }
         .ad-page-title { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; font-weight: 700; color: #0a1628; margin-bottom: 24px; }
         .ad-loading { padding: 60px; text-align: center; color: #94a3b8; }
-
+ 
         .ad-stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin-bottom: 28px; }
         .ad-stat-card { background: white; border-radius: 14px; padding: 18px; border: 1px solid #e2e8f0; }
         .ad-stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 12px; }
         .ad-stat-val { font-family: 'Playfair Display', Georgia, serif; font-size: 1.8rem; font-weight: 700; color: #0a1628; }
         .ad-stat-label { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
-
+ 
         .ad-recent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         @media (max-width: 900px) { .ad-recent-grid { grid-template-columns: 1fr; } }
         .ad-recent-card { background: white; border-radius: 14px; border: 1px solid #e2e8f0; overflow: hidden; }
@@ -268,14 +233,14 @@ const AdminDashboard = () => {
         .ad-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; color: #374151; vertical-align: middle; }
         .ad-table tbody tr:last-child td { border-bottom: none; }
         .ad-table tbody tr:hover td { background: #fafafa; }
-
+ 
         .ad-role-badge { background: #eff6ff; color: #2563eb; border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; }
         .ad-status-badge { border-radius: 6px; padding: 3px 8px; font-size: 0.72rem; font-weight: 700; }
         .ad-status-badge.new { background: #fff7ed; color: #ea580c; }
         .ad-status-badge.contacted { background: #eff6ff; color: #2563eb; }
         .ad-status-badge.visited { background: #f0fdf4; color: #16a34a; }
         .ad-status-badge.closed { background: #f8fafc; color: #64748b; }
-
+ 
         .ad-btn { background: linear-gradient(135deg,#0a1628,#1a3a5c); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
         .ad-btn:hover { opacity: 0.9; }
         .ad-btn-outline { background: white; border: 1.5px solid #e2e8f0; color: #374151; padding: 7px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
@@ -286,7 +251,7 @@ const AdminDashboard = () => {
         {/* Sidebar */}
         <aside className="ad-sidebar">
           <div className="ad-sidebar-logo">
-            <div className="ad-sidebar-logo-text">Prop<span>Vista</span></div>
+            <div className="ad-sidebar-logo-text">HOME<span>LAN</span></div>
             <div className="ad-sidebar-sub">Admin Panel</div>
           </div>
 
@@ -316,13 +281,14 @@ const AdminDashboard = () => {
         <div className="ad-main">
           <div className="ad-topbar">
             <button className="ad-back-btn" onClick={() => navigate('/home')}>← Back to Site</button>
-            <h3>PropVista Admin</h3>
+            <h3>HomeLan Admin</h3>
           </div>
           <div className="ad-content">
             <Routes>
               <Route index element={<StatsPage />} />
               <Route path="enquiries" element={<EnquiryReport />} />
               <Route path="company-phones" element={<CompanyPhones />} />
+              <Route path="create-admin" element={<AdminRegister />} />
             </Routes>
           </div>
         </div>

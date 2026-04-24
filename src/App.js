@@ -15,17 +15,19 @@ import Home from './Components/Home';
 // import LoginSignup from './Components/LogSignPage';
 import LoginSignup from './Components/LogSignWithoutOTP';
 
+import AdminLogin from './Components/Admin/AdminLogin';
+import AdminRoute from './Components/Admin/AdminRoute/AdminRoute'
 // Lazy-load heavy pages
 const AdminDashboard = lazy(() => import('./Components/Admin/AdminDashboard'));
 
 // ── Route Guards ──────────────────────────────────────────────────────────────
-const PrivateRoute = ({ children, adminOnly = false }) => {
-  const { isAuthenticated, user, loading } = useAuth();
-  if (loading) return <PageLoader />;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (adminOnly && !user?.isAdmin) return <Navigate to="/unauthorized" replace />;
-  return children;
-};
+// const PrivateRoute = ({ children, adminOnly = false }) => {
+//   const { isAuthenticated, user, loading } = useAuth();
+//   if (loading) return <PageLoader />;
+//   if (!isAuthenticated) return <Navigate to="/login" replace />;
+//   if (adminOnly && !user?.isAdmin) return <Navigate to="/unauthorized" replace />;
+//   return children;
+// };
 
 const PublicOnlyRoute = ({ children }) => {
   const { isAuthenticated, user, loading } = useAuth();
@@ -93,11 +95,12 @@ function AppContent() {
             {/* Home — accessible to all, shows more to authenticated users */}
             <Route path="/home" element={<WithNavbar><Home /></WithNavbar>} />
 
+            <Route path="/admin/login" element={<AdminLogin />} />
             {/* Admin */}
             <Route path="/admin/dashboard/*" element={
-              <PrivateRoute adminOnly>
+              <AdminRoute>
                 <AdminDashboard />
-              </PrivateRoute>
+              </AdminRoute>
             } />
 
             {/* Fallback */}
